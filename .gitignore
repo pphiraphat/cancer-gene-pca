@@ -1,0 +1,21 @@
+# Dataset: downloaded automatically by the notebook (~336 MB once extracted)
+data/
+
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Office lock files
+~$*
+
+# Build helpers for the Word report
+figures/formulas/
+figures/sizes.json
+
+# University logo (used on the report cover only)
+figures/kmitl_logo.png
+
+# Reports: delete these lines if you want them in the repository
+*.docx
+*.pdf
