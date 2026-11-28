@@ -1,63 +1,65 @@
 # Cancer Type Classification from Gene Expression with PCA
 
-การจำแนกชนิดมะเร็งจากข้อมูลการแสดงออกของยีน (RNA-Seq) ด้วย Logistic Regression และ Random Forest พร้อมเปรียบเทียบผลก่อนและหลังลดมิติด้วย Principal Component Analysis (PCA)
+Classifying five cancer types from RNA-Seq gene expression with Logistic Regression and Random Forest, and comparing performance before and after dimensionality reduction with Principal Component Analysis (PCA).
 
-> Final assignment — Mathematics for Data Science (01236252), ภาคเรียนที่ 1 ปีการศึกษา 2569
-> คณะวิศวกรรมศาสตร์ สถาบันเทคโนโลยีพระจอมเกล้าเจ้าคุณทหารลาดกระบัง
+> Final assignment for Mathematics for Data Science (01236252), Semester 1, Academic Year 2026 (B.E. 2569).
+> Faculty of Engineering, King Mongkut's Institute of Technology Ladkrabang (KMITL).
 
-## สรุปผล
+## Results
 
-ใช้ระดับการแสดงออกของยีน 20,531 ยีน จากชิ้นเนื้อเนื้องอก 801 ตัวอย่าง ทำนายมะเร็ง 5 ชนิด ได้แก่ BRCA (เต้านม), KIRC (ไต), LUAD (ปอด), PRAD (ต่อมลูกหมาก) และ COAD (ลำไส้ใหญ่)
+The models use expression levels of 20,531 genes from 801 tumour samples to predict five cancer types: BRCA (breast), KIRC (kidney), LUAD (lung), PRAD (prostate) and COAD (colon).
 
-| แบบจำลอง | การตั้งค่า | จำนวนมิติ | CV F1 (5-fold) | Test F1 | เวลาฝึก (วินาที) |
+| Model | Setting | Features | CV F1 (5-fold) | Test F1 | Fit time (s) |
 |---|---|---:|---:|---:|---:|
-| Logistic Regression | ไม่ลดมิติ | 20,254 | 0.999 ± 0.003 | 0.995 | 0.272 |
-| Logistic Regression | PCA 90% variance | 310 | 0.999 ± 0.003 | **1.000** | 0.016 |
-| Logistic Regression | PCA k = 10 | 10 | 0.995 ± 0.006 | 0.995 | 0.008 |
-| Random Forest | ไม่ลดมิติ | 20,254 | 0.997 ± 0.003 | 0.995 | 0.637 |
-| Random Forest | PCA 90% variance | 310 | 0.973 ± 0.014 | 0.940 | 0.459 |
-| Random Forest | PCA k = 10 | 10 | 0.980 ± 0.011 | 0.969 | 0.408 |
+| Logistic Regression | No PCA | 20,254 | 0.999 ± 0.003 | 0.995 | 0.272 |
+| Logistic Regression | PCA, 90% variance | 310 | 0.999 ± 0.003 | **1.000** | 0.016 |
+| Logistic Regression | PCA, k = 10 | 10 | 0.995 ± 0.006 | 0.995 | 0.008 |
+| Random Forest | No PCA | 20,254 | 0.997 ± 0.003 | 0.995 | 0.637 |
+| Random Forest | PCA, 90% variance | 310 | 0.973 ± 0.014 | 0.940 | 0.459 |
+| Random Forest | PCA, k = 10 | 10 | 0.980 ± 0.011 | 0.969 | 0.408 |
 
-ชุดทดสอบมี 161 ตัวอย่าง (stratified 80/20) ค่า F1 ทั้งหมดเป็น macro average
+The test set has 161 samples (stratified 80/20 split). All F1 scores are macro-averaged.
 
-- **PCA ลดมิติได้ 65 เท่า** (20,254 → 310 components) โดยยังเก็บความแปรปรวนได้ 90%
-- **PCA ช่วย Logistic Regression** ทำนายชุดทดสอบถูกทั้งหมดและฝึกเร็วขึ้นราว 17 เท่า
-- **PCA ทำให้ Random Forest แย่ลง** เพราะต้นไม้แบ่งข้อมูลทีละแกน แต่หลัง PCA แต่ละแกนเป็นผลรวมของยีนนับหมื่นตัว
-- **คู่ที่แยกยากที่สุดคือ LUAD กับ BRCA** ข้อผิดพลาดส่วนใหญ่คือมะเร็งปอดที่ถูกทายเป็นมะเร็งเต้านม
+- **PCA reduces dimensionality 65-fold** (20,254 → 310 components) while keeping 90% of the variance.
+- **PCA helps Logistic Regression.** It classifies every test sample correctly and trains about 17 times faster.
+- **PCA hurts Random Forest.** Trees split on one axis at a time, but after PCA each axis is a weighted sum of thousands of genes.
+- **LUAD and BRCA are the hardest pair to separate.** Most errors are lung tumours predicted as breast tumours.
 
 ![Workflow](figures/fig00_workflow.png)
 
-## ชุดข้อมูล
+## Dataset
 
-[Gene Expression Cancer RNA-Seq](https://archive.ics.uci.edu/dataset/401/gene+expression+cancer+rna+seq) จาก UCI Machine Learning Repository (ข้อมูลต้นทางจากโครงการ TCGA Pan-Cancer) ขนาดประมาณ 70 MB
+[Gene Expression Cancer RNA-Seq](https://archive.ics.uci.edu/dataset/401/gene+expression+cancer+rna+seq) from the UCI Machine Learning Repository, derived from the TCGA Pan-Cancer project (about 70 MB).
 
-ชุดข้อมูลไม่ได้อยู่ใน repository นี้ notebook จะดาวน์โหลดและแตกไฟล์ลงโฟลเดอร์ `data/` ให้อัตโนมัติเมื่อรันครั้งแรก
+The dataset is not included in this repository. The notebook downloads and extracts it into `data/` on the first run.
 
-## วิธีรัน
+## How to run
 
 ```bash
 pip install -r requirements.txt
 jupyter notebook cancer_gene_pca.ipynb
 ```
 
-จากนั้นเลือก **Kernel → Restart & Run All** ใช้เวลารันทั้งไฟล์ประมาณ 3 นาที ผลลัพธ์ทำซ้ำได้เพราะกำหนด `random_state = 42`
+Then choose **Kernel → Restart & Run All**. A full run takes about 3 minutes. Results are reproducible because `random_state = 42` is fixed.
 
-ทดสอบกับ Python 3.14, scikit-learn 1.9, pandas 3.0, NumPy 2.4, Matplotlib 3.11 และ seaborn 0.13
+Tested with Python 3.14, scikit-learn 1.9, pandas 3.0, NumPy 2.4, Matplotlib 3.11 and seaborn 0.13.
 
-## โครงสร้าง
+Note: the notebook's explanatory text is written in Thai.
+
+## Repository structure
 
 ```
-cancer_gene_pca.ipynb   โค้ดทั้งหมด พร้อมคำอธิบายและผลลัพธ์ที่รันแล้ว
-figures/                กราฟที่ส่งออกจาก notebook
-requirements.txt        ไลบรารีที่ต้องใช้
-data/                   (สร้างอัตโนมัติ ไม่อยู่ใน git)
+cancer_gene_pca.ipynb   All code, with explanations and executed outputs
+figures/                Charts exported from the notebook
+requirements.txt        Required libraries
+data/                   Created automatically, not tracked by git
 ```
 
-ขั้นตอนใน notebook ตามกระบวนการ CRISP-DM: โหลดข้อมูล → EDA → เตรียมข้อมูล → สร้างแบบจำลอง → ประเมินผล → PCA → เปรียบเทียบก่อน/หลัง → สรุปผล
+The notebook follows the CRISP-DM process: load data → EDA → data preparation → modelling → evaluation → PCA → before/after comparison → conclusions.
 
-การตัดยีนคงที่ Standardization และ PCA อยู่ใน scikit-learn `Pipeline` จึงเรียนรู้จากชุดฝึกเท่านั้น ป้องกัน data leakage ทั้งตอน cross-validation และตอนวัดผลบนชุดทดสอบ
+Constant-gene removal, standardization and PCA run inside a scikit-learn `Pipeline`, so they are fitted on the training data only. This prevents data leakage during both cross-validation and test-set evaluation.
 
-## อ้างอิง
+## References
 
 - Fiorini, S. (2016). Gene expression cancer RNA-Seq [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5R88H
 - The Cancer Genome Atlas Research Network et al. (2013). The Cancer Genome Atlas Pan-Cancer analysis project. *Nature Genetics, 45*(10), 1113–1120. https://doi.org/10.1038/ng.2764
